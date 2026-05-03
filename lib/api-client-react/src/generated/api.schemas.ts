@@ -214,6 +214,40 @@ export interface ActivityItem {
   contact: Contact;
 }
 
+export interface ImportContactsInput {
+  /** Raw CSV text (LinkedIn export, Google Contacts export, or Orbit export) */
+  csv: string;
+}
+
+export interface ImportContactsResult {
+  imported: number;
+  skipped: number;
+  skippedReasons: string[];
+  limitReached: boolean;
+}
+
+export interface AiTextResult {
+  text: string;
+}
+
+export type DraftFollowupInputTone =
+  (typeof DraftFollowupInputTone)[keyof typeof DraftFollowupInputTone];
+
+export const DraftFollowupInputTone = {
+  warm: "warm",
+  casual: "casual",
+  professional: "professional",
+} as const;
+
+export interface DraftFollowupInput {
+  tone: DraftFollowupInputTone;
+  /**
+   * Optional one-line goal for the message
+   * @nullable
+   */
+  intent?: string | null;
+}
+
 export interface CheckoutSession {
   url: string;
 }

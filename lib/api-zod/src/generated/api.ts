@@ -390,6 +390,54 @@ export const GetRecentActivityResponse = zod.array(
 );
 
 /**
+ * @summary Bulk-create contacts from a CSV (LinkedIn or Google Contacts format, or Orbit's own export)
+ */
+export const ImportContactsBody = zod.object({
+  csv: zod
+    .string()
+    .describe(
+      "Raw CSV text (LinkedIn export, Google Contacts export, or Orbit export)",
+    ),
+});
+
+export const ImportContactsResponse = zod.object({
+  imported: zod.number(),
+  skipped: zod.number(),
+  skippedReasons: zod.array(zod.string()),
+  limitReached: zod.boolean(),
+});
+
+/**
+ * @summary Summarize the contact's freeform notes plus recent interactions
+ */
+export const SummarizeNotesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SummarizeNotesResponse = zod.object({
+  text: zod.string(),
+});
+
+/**
+ * @summary Draft a follow-up message based on the most recent interactions
+ */
+export const DraftFollowupMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DraftFollowupMessageBody = zod.object({
+  tone: zod.enum(["warm", "casual", "professional"]),
+  intent: zod
+    .string()
+    .nullish()
+    .describe("Optional one-line goal for the message"),
+});
+
+export const DraftFollowupMessageResponse = zod.object({
+  text: zod.string(),
+});
+
+/**
  * @summary Create a Stripe checkout session for the one-time lifetime upgrade
  */
 export const CreateCheckoutResponse = zod.object({

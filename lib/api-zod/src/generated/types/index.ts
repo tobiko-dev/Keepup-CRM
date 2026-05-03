@@ -8,6 +8,7 @@
 
 export * from "./account";
 export * from "./activityItem";
+export * from "./aiTextResult";
 export * from "./birthdayItem";
 export * from "./checkoutSession";
 export * from "./contact";
@@ -19,9 +20,13 @@ export * from "./createInteractionInput";
 export * from "./createInteractionInputKind";
 export * from "./dashboardStats";
 export * from "./dashboardStatsContactsByCircle";
+export * from "./draftFollowupInput";
+export * from "./draftFollowupInputTone";
 export * from "./errorResponse";
 export * from "./followUpItem";
 export * from "./healthStatus";
+export * from "./importContactsInput";
+export * from "./importContactsResult";
 export * from "./interaction";
 export * from "./interactionKind";
 export * from "./listContactsCircle";

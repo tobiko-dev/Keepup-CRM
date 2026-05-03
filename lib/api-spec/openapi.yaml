@@ -13,6 +13,7 @@ tags:
   - name: dashboard
   - name: account
   - name: billing
+  - name: ai
 paths:
   /healthz:
     get:
@@ -275,6 +276,88 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ActivityItem"
+
+  /contacts/import:
+    post:
+      operationId: importContacts
+      tags: [contacts]
+      summary: Bulk-create contacts from a CSV (LinkedIn or Google Contacts format, or Orbit's own export)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportContactsInput"
+      responses:
+        "200":
+          description: Imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportContactsResult"
+        "402":
+          description: Free tier limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportContactsResult"
+
+  /contacts/export:
+    get:
+      operationId: exportContacts
+      tags: [contacts]
+      summary: Download all contacts as a CSV file
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /contacts/{id}/ai/summarize-notes:
+    post:
+      operationId: summarizeNotes
+      tags: [ai]
+      summary: Summarize the contact's freeform notes plus recent interactions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTextResult"
+
+  /contacts/{id}/ai/draft-followup:
+    post:
+      operationId: draftFollowupMessage
+      tags: [ai]
+      summary: Draft a follow-up message based on the most recent interactions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftFollowupInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTextResult"
 
   /billing/checkout:
     post:
@@ -557,6 +640,47 @@ components:
         contact:
           $ref: "#/components/schemas/Contact"
       required: [interaction, contact]
+
+    ImportContactsInput:
+      type: object
+      properties:
+        csv:
+          type: string
+          description: Raw CSV text (LinkedIn export, Google Contacts export, or Orbit export)
+      required: [csv]
+
+    ImportContactsResult:
+      type: object
+      properties:
+        imported:
+          type: integer
+        skipped:
+          type: integer
+        skippedReasons:
+          type: array
+          items:
+            type: string
+        limitReached:
+          type: boolean
+      required: [imported, skipped, skippedReasons, limitReached]
+
+    AiTextResult:
+      type: object
+      properties:
+        text:
+          type: string
+      required: [text]
+
+    DraftFollowupInput:
+      type: object
+      properties:
+        tone:
+          type: string
+          enum: [warm, casual, professional]
+        intent:
+          type: ["string", "null"]
+          description: Optional one-line goal for the message
+      required: [tone]
 
     CheckoutSession:
       type: object

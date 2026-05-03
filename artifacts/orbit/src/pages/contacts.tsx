@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useListContacts, useCreateContact } from "@workspace/api-client-react";
+import { useListContacts, useCreateContact, useImportContacts, exportContacts } from "@workspace/api-client-react";
 import { ContactCircle, CreateContactInputCircle } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { Search, Plus, SlidersHorizontal, MapPin, Building, Phone, Mail, Users } from "lucide-react";
+import { Search, Plus, SlidersHorizontal, Building, Users, Upload, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,7 +30,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { getListContactsQueryKey, getGetMeQueryKey, getGetDashboardStatsQueryKey } from "@workspace/api-client-react";
+import { getListContactsQueryKey, getGetMeQueryKey, getGetDashboardStatsQueryKey, getGetFollowUpsDueQueryKey, getGetGoneColdQueryKey } from "@workspace/api-client-react";
+import { Textarea } from "@/components/ui/textarea";
 
 const createContactSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -52,8 +53,59 @@ export function Contacts() {
   });
 
   const createContact = useCreateContact();
+  const importContacts = useImportContacts();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [csvText, setCsvText] = useState("");
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleImport = () => {
+    if (!csvText.trim()) return;
+    importContacts.mutate({ data: { csv: csvText } }, {
+      onSuccess: (result) => {
+        queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetDashboardStatsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetFollowUpsDueQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetGoneColdQueryKey() });
+        const description = result.skipped > 0
+          ? `${result.imported} imported, ${result.skipped} skipped${result.limitReached ? " (free-tier limit reached)" : ""}.`
+          : `${result.imported} imported.`;
+        toast({
+          title: result.limitReached ? "Partial import" : "Import complete",
+          description,
+          variant: result.limitReached ? "destructive" : undefined,
+        });
+        if (!result.limitReached) {
+          setIsImportOpen(false);
+          setCsvText("");
+        }
+      },
+      onError: () => toast({ title: "Import failed", description: "Could not parse the CSV.", variant: "destructive" }),
+    });
+  };
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      const csv = await exportContacts();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `orbit-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast({ title: "Export downloaded" });
+    } catch {
+      toast({ title: "Export failed", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const form = useForm<z.infer<typeof createContactSchema>>({
     resolver: zodResolver(createContactSchema),
@@ -112,13 +164,53 @@ export function Contacts() {
           <p className="text-muted-foreground text-sm mt-1">Manage your network</p>
         </div>
         
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Contact
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleExport} disabled={isExporting}>
+            <Download className="h-4 w-4 mr-2" />
+            {isExporting ? "Exporting..." : "Export CSV"}
+          </Button>
+
+          <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <Upload className="h-4 w-4 mr-2" />
+                Import CSV
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[560px]">
+              <DialogHeader>
+                <DialogTitle>Import Contacts from CSV</DialogTitle>
+                <DialogDescription>
+                  Paste a CSV exported from LinkedIn, Google Contacts, or Orbit. The first row must be a header row. We'll match common column names automatically.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                <Textarea
+                  placeholder={`First Name,Last Name,Email,Company,Position\nJane,Doe,jane@acme.com,Acme,Engineer`}
+                  className="min-h-[180px] font-mono text-xs"
+                  value={csvText}
+                  onChange={(e) => setCsvText(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Imported contacts default to <strong>Casual</strong> with a 90-day cadence — adjust per contact afterwards.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setIsImportOpen(false)}>Cancel</Button>
+                  <Button onClick={handleImport} disabled={!csvText.trim() || importContacts.isPending}>
+                    {importContacts.isPending ? "Importing..." : "Import"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Contact
+              </Button>
+            </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>Add New Contact</DialogTitle>
@@ -242,6 +334,7 @@ export function Contacts() {
             </Form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 items-center bg-card p-2 rounded-lg border border-border shadow-sm">

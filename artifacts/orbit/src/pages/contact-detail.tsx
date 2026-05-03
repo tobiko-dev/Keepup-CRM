@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { useGetContact, useUpdateContact, useDeleteContact, useListContactInteractions, useLogInteraction, useDeleteInteraction } from "@workspace/api-client-react";
+import { useGetContact, useUpdateContact, useDeleteContact, useListContactInteractions, useLogInteraction, useDeleteInteraction, useSummarizeNotes, useDraftFollowupMessage } from "@workspace/api-client-react";
+import { DraftFollowupInputTone } from "@workspace/api-client-react";
 import { ContactCircle, InteractionKind } from "@workspace/api-client-react";
 import { useRoute, useLocation } from "wouter";
 import { format, formatDistanceToNow, differenceInDays } from "date-fns";
@@ -83,6 +84,34 @@ export function ContactDetail() {
   const deleteContact = useDeleteContact();
   const logInteraction = useLogInteraction();
   const deleteInteraction = useDeleteInteraction();
+  const summarizeNotes = useSummarizeNotes();
+  const draftFollowup = useDraftFollowupMessage();
+  const [aiSummary, setAiSummary] = useState<string | null>(null);
+  const [aiDraft, setAiDraft] = useState<string | null>(null);
+  const [draftTone, setDraftTone] = useState<DraftFollowupInputTone>(DraftFollowupInputTone.warm);
+
+  const handleSummarize = () => {
+    summarizeNotes.mutate({ id }, {
+      onSuccess: (r) => setAiSummary(r.text),
+      onError: () => toast({ title: "AI is unavailable right now", variant: "destructive" }),
+    });
+  };
+
+  const handleDraftFollowup = () => {
+    draftFollowup.mutate({ id, data: { tone: draftTone, intent: null } }, {
+      onSuccess: (r) => setAiDraft(r.text),
+      onError: () => toast({ title: "AI is unavailable right now", variant: "destructive" }),
+    });
+  };
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: "Copied to clipboard" });
+    } catch {
+      toast({ title: "Could not copy", variant: "destructive" });
+    }
+  };
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -382,6 +411,64 @@ export function ContactDetail() {
               <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{contact.notes}</p>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* AI Helpers */}
+      <Card className="border-border bg-card">
+        <CardContent className="p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <h2 className="font-serif text-lg font-semibold text-foreground">AI helpers</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-foreground">Summarize what I know</span>
+                <Button size="sm" variant="outline" onClick={handleSummarize} disabled={summarizeNotes.isPending}>
+                  {summarizeNotes.isPending ? "Thinking..." : "Summarize"}
+                </Button>
+              </div>
+              {aiSummary && (
+                <div className="p-3 rounded-md bg-secondary/60 border border-border">
+                  <pre className="whitespace-pre-wrap font-sans text-sm text-foreground leading-relaxed">{aiSummary}</pre>
+                  <div className="flex justify-end mt-2">
+                    <Button size="sm" variant="ghost" onClick={() => copy(aiSummary)}>Copy</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-foreground">Draft a follow-up</span>
+                <div className="flex items-center gap-2">
+                  <Select value={draftTone} onValueChange={(v) => setDraftTone(v as DraftFollowupInputTone)}>
+                    <SelectTrigger className="h-8 w-[120px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={DraftFollowupInputTone.warm}>Warm</SelectItem>
+                      <SelectItem value={DraftFollowupInputTone.casual}>Casual</SelectItem>
+                      <SelectItem value={DraftFollowupInputTone.professional}>Professional</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button size="sm" variant="outline" onClick={handleDraftFollowup} disabled={draftFollowup.isPending}>
+                    {draftFollowup.isPending ? "Drafting..." : "Draft"}
+                  </Button>
+                </div>
+              </div>
+              {aiDraft && (
+                <div className="p-3 rounded-md bg-secondary/60 border border-border">
+                  <pre className="whitespace-pre-wrap font-sans text-sm text-foreground leading-relaxed">{aiDraft}</pre>
+                  <div className="flex justify-end mt-2">
+                    <Button size="sm" variant="ghost" onClick={() => copy(aiDraft)}>Copy</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 

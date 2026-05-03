@@ -19,6 +19,7 @@ import type {
 import type {
   Account,
   ActivityItem,
+  AiTextResult,
   BirthdayItem,
   CheckoutSession,
   Contact,
@@ -26,9 +27,12 @@ import type {
   CreateContactInput,
   CreateInteractionInput,
   DashboardStats,
+  DraftFollowupInput,
   ErrorResponse,
   FollowUpItem,
   HealthStatus,
+  ImportContactsInput,
+  ImportContactsResult,
   Interaction,
   ListContactsParams,
   UpdateContactInput,
@@ -1215,6 +1219,338 @@ export function useGetRecentActivity<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Bulk-create contacts from a CSV (LinkedIn or Google Contacts format, or Orbit's own export)
+ */
+export const getImportContactsUrl = () => {
+  return `/api/contacts/import`;
+};
+
+export const importContacts = async (
+  importContactsInput: ImportContactsInput,
+  options?: RequestInit,
+): Promise<ImportContactsResult> => {
+  return customFetch<ImportContactsResult>(getImportContactsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(importContactsInput),
+  });
+};
+
+export const getImportContactsMutationOptions = <
+  TError = ErrorType<ImportContactsResult>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importContacts>>,
+    TError,
+    { data: BodyType<ImportContactsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof importContacts>>,
+  TError,
+  { data: BodyType<ImportContactsInput> },
+  TContext
+> => {
+  const mutationKey = ["importContacts"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof importContacts>>,
+    { data: BodyType<ImportContactsInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return importContacts(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ImportContactsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof importContacts>>
+>;
+export type ImportContactsMutationBody = BodyType<ImportContactsInput>;
+export type ImportContactsMutationError = ErrorType<ImportContactsResult>;
+
+/**
+ * @summary Bulk-create contacts from a CSV (LinkedIn or Google Contacts format, or Orbit's own export)
+ */
+export const useImportContacts = <
+  TError = ErrorType<ImportContactsResult>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importContacts>>,
+    TError,
+    { data: BodyType<ImportContactsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof importContacts>>,
+  TError,
+  { data: BodyType<ImportContactsInput> },
+  TContext
+> => {
+  return useMutation(getImportContactsMutationOptions(options));
+};
+
+/**
+ * @summary Download all contacts as a CSV file
+ */
+export const getExportContactsUrl = () => {
+  return `/api/contacts/export`;
+};
+
+export const exportContacts = async (
+  options?: RequestInit,
+): Promise<string> => {
+  return customFetch<string>(getExportContactsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getExportContactsQueryKey = () => {
+  return [`/api/contacts/export`] as const;
+};
+
+export const getExportContactsQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportContacts>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof exportContacts>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getExportContactsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportContacts>>> = ({
+    signal,
+  }) => exportContacts({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof exportContacts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ExportContactsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof exportContacts>>
+>;
+export type ExportContactsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Download all contacts as a CSV file
+ */
+
+export function useExportContacts<
+  TData = Awaited<ReturnType<typeof exportContacts>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof exportContacts>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getExportContactsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Summarize the contact's freeform notes plus recent interactions
+ */
+export const getSummarizeNotesUrl = (id: number) => {
+  return `/api/contacts/${id}/ai/summarize-notes`;
+};
+
+export const summarizeNotes = async (
+  id: number,
+  options?: RequestInit,
+): Promise<AiTextResult> => {
+  return customFetch<AiTextResult>(getSummarizeNotesUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getSummarizeNotesMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof summarizeNotes>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof summarizeNotes>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["summarizeNotes"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof summarizeNotes>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return summarizeNotes(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SummarizeNotesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof summarizeNotes>>
+>;
+
+export type SummarizeNotesMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Summarize the contact's freeform notes plus recent interactions
+ */
+export const useSummarizeNotes = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof summarizeNotes>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof summarizeNotes>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getSummarizeNotesMutationOptions(options));
+};
+
+/**
+ * @summary Draft a follow-up message based on the most recent interactions
+ */
+export const getDraftFollowupMessageUrl = (id: number) => {
+  return `/api/contacts/${id}/ai/draft-followup`;
+};
+
+export const draftFollowupMessage = async (
+  id: number,
+  draftFollowupInput: DraftFollowupInput,
+  options?: RequestInit,
+): Promise<AiTextResult> => {
+  return customFetch<AiTextResult>(getDraftFollowupMessageUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(draftFollowupInput),
+  });
+};
+
+export const getDraftFollowupMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof draftFollowupMessage>>,
+    TError,
+    { id: number; data: BodyType<DraftFollowupInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof draftFollowupMessage>>,
+  TError,
+  { id: number; data: BodyType<DraftFollowupInput> },
+  TContext
+> => {
+  const mutationKey = ["draftFollowupMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof draftFollowupMessage>>,
+    { id: number; data: BodyType<DraftFollowupInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return draftFollowupMessage(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DraftFollowupMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof draftFollowupMessage>>
+>;
+export type DraftFollowupMessageMutationBody = BodyType<DraftFollowupInput>;
+export type DraftFollowupMessageMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Draft a follow-up message based on the most recent interactions
+ */
+export const useDraftFollowupMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof draftFollowupMessage>>,
+    TError,
+    { id: number; data: BodyType<DraftFollowupInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof draftFollowupMessage>>,
+  TError,
+  { id: number; data: BodyType<DraftFollowupInput> },
+  TContext
+> => {
+  return useMutation(getDraftFollowupMessageMutationOptions(options));
+};
 
 /**
  * @summary Create a Stripe checkout session for the one-time lifetime upgrade
