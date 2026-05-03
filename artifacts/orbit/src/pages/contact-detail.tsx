@@ -69,7 +69,19 @@ const editContactSchema = z.object({
   cadenceDays: z.coerce.number().min(1),
   birthday: z.string().optional().or(z.literal("")),
   notes: z.string().optional(),
+  tags: z.string().optional(),
 });
+
+function parseTags(input: string): string[] {
+  return Array.from(
+    new Set(
+      input
+        .split(",")
+        .map((t) => t.trim().replace(/^#/, ""))
+        .filter((t) => t.length > 0 && t.length <= 32),
+    ),
+  );
+}
 
 export function ContactDetail() {
   const [, params] = useRoute("/app/contacts/:id");
@@ -137,6 +149,7 @@ export function ContactDetail() {
         cadenceDays: contact.cadenceDays,
         birthday: contact.birthday || "",
         notes: contact.notes || "",
+        tags: (contact.tags ?? []).join(", "),
       });
     }
   }, [contact, id, form]);
@@ -152,6 +165,7 @@ export function ContactDetail() {
         role: values.role || null,
         location: values.location || null,
         birthday: values.birthday || null,
+        tags: parseTags(values.tags ?? ""),
       }
     }, {
       onSuccess: (updatedData) => {
@@ -332,6 +346,14 @@ export function ContactDetail() {
                           <FormItem><FormLabel>Birthday (YYYY-MM-DD)</FormLabel><FormControl><Input placeholder="1990-01-01" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                       </div>
+                      <FormField control={form.control} name="tags" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Tags</FormLabel>
+                          <FormControl><Input placeholder="college, mentor, sf-bay" {...field} /></FormControl>
+                          <p className="text-[11px] text-muted-foreground">Comma-separated. Used for filtering across your network.</p>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
                       <FormField control={form.control} name="notes" render={({ field }) => (
                         <FormItem><FormLabel>Notes</FormLabel><FormControl><Textarea className="min-h-[100px]" {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
@@ -404,6 +426,17 @@ export function ContactDetail() {
               <div className="text-sm">Every <span className="font-semibold text-foreground">{contact.cadenceDays}</span> days</div>
             </div>
           </div>
+
+          {contact.tags && contact.tags.length > 0 && (
+            <div className="mt-6 flex items-center gap-2 flex-wrap">
+              <Hash className="h-4 w-4 text-muted-foreground" />
+              {contact.tags.map((t) => (
+                <Badge key={t} variant="outline" className="text-xs">
+                  {t}
+                </Badge>
+              ))}
+            </div>
+          )}
 
           {contact.notes && (
             <div className="mt-6 p-4 rounded-lg bg-secondary/50 border border-border">

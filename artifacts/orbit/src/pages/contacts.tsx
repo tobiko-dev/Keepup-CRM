@@ -138,8 +138,8 @@ export function Contacts() {
         queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetDashboardStatsQueryKey() });
       },
-      onError: (error: any) => {
-        if (error.status === 402) {
+      onError: (error: unknown) => {
+        if (typeof error === "object" && error !== null && "status" in error && (error as { status?: number }).status === 402) {
           toast({
             title: "Limit reached",
             description: "Please upgrade to add more contacts.",
@@ -350,7 +350,7 @@ export function Contacts() {
         <div className="h-6 w-px bg-border hidden sm:block" />
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <SlidersHorizontal className="h-4 w-4 text-muted-foreground ml-2" />
-          <Select value={circleFilter} onValueChange={(v: any) => setCircleFilter(v)}>
+          <Select value={circleFilter} onValueChange={(v) => setCircleFilter(v as ContactCircle | "all")}>
             <SelectTrigger className="w-[140px] border-none bg-transparent shadow-none focus:ring-0 text-sm">
               <SelectValue placeholder="All Circles" />
             </SelectTrigger>
@@ -401,16 +401,45 @@ export function Contacts() {
                           </div>
                         )}
                         
-                        <div className="flex items-center gap-2 mt-3">
+                        <div className="flex items-center gap-2 mt-3 flex-wrap">
                           <Badge variant="secondary" className="text-[10px] uppercase font-semibold tracking-wider">
                             {contact.circle}
                           </Badge>
-                          {contact.lastInteractionAt && (
+                          {(() => {
+                            if (!contact.nextTouchAt) return null;
+                            const nta = new Date(contact.nextTouchAt).getTime();
+                            const days = Math.floor((Date.now() - nta) / (1000 * 60 * 60 * 24));
+                            if (days >= 30) {
+                              return <Badge variant="destructive" className="text-[10px] uppercase font-semibold tracking-wider">Gone cold</Badge>;
+                            }
+                            if (days >= 0) {
+                              return <Badge className="text-[10px] uppercase font-semibold tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/20">Due now</Badge>;
+                            }
+                            if (days >= -7) {
+                              return <Badge variant="outline" className="text-[10px] uppercase font-semibold tracking-wider">Due in {Math.abs(days)}d</Badge>;
+                            }
+                            return null;
+                          })()}
+                          {contact.lastInteractionAt ? (
                             <span className="text-[10px] text-muted-foreground border-l border-border pl-2">
                               Last: {formatDistanceToNow(new Date(contact.lastInteractionAt), { addSuffix: true })}
                             </span>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground border-l border-border pl-2">No contact yet</span>
                           )}
                         </div>
+                        {contact.tags && contact.tags.length > 0 && (
+                          <div className="flex items-center gap-1 mt-2 flex-wrap">
+                            {contact.tags.slice(0, 4).map((t) => (
+                              <span key={t} className="inline-flex items-center text-[10px] text-muted-foreground bg-secondary/60 rounded-md px-1.5 py-0.5">
+                                #{t}
+                              </span>
+                            ))}
+                            {contact.tags.length > 4 && (
+                              <span className="text-[10px] text-muted-foreground">+{contact.tags.length - 4}</span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </CardContent>

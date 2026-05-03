@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Heart, Sparkles, Infinity, ShieldCheck } from "lucide-react";
+import { ArrowRight, Heart, Sparkles, Infinity, ShieldCheck, Lock, Download } from "lucide-react";
 
 export function Home() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -80,6 +80,27 @@ export function Home() {
               <p className="text-muted-foreground leading-relaxed">
                 Renting your relationships to subscription software is weird. Pay $39 once and own Orbit forever. Unlimited contacts, zero monthly fees.
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Privacy Promise */}
+        <section className="px-6 py-20 max-w-4xl mx-auto">
+          <div className="bg-card border border-border rounded-3xl p-10 md:p-12 shadow-sm">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Lock className="h-5 w-5 text-primary" />
+              </div>
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-foreground">Our privacy promise</h2>
+            </div>
+            <p className="text-lg text-muted-foreground leading-relaxed mb-6">
+              Your contacts are <span className="text-foreground font-medium">yours</span>. We will never sell your data, share it with advertisers, or use it to train AI models on. No tracking pixels, no third-party analytics on your contact data.
+            </p>
+            <div className="flex items-start gap-3 text-sm text-muted-foreground">
+              <Download className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+              <span>
+                <span className="text-foreground font-medium">Export anytime as CSV.</span> One click in Settings — full take-out, no friction. If you ever want to leave, you walk away with everything.
+              </span>
             </div>
           </div>
         </section>

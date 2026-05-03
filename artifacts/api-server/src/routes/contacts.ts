@@ -22,8 +22,12 @@ import { avatarColorForName } from "../lib/avatar";
 
 const router: IRouter = Router();
 
-function nextTouchAt(lastInteractionAt: Date | null, cadenceDays: number): Date {
-  const base = lastInteractionAt ?? new Date();
+function nextTouchAt(
+  lastInteractionAt: Date | null,
+  createdAt: Date,
+  cadenceDays: number,
+): Date {
+  const base = lastInteractionAt ?? createdAt;
   return new Date(base.getTime() + cadenceDays * 24 * 60 * 60 * 1000);
 }
 
@@ -32,7 +36,7 @@ function shape(c: typeof contactsTable.$inferSelect) {
     ...c,
     avatarColor: avatarColorForName(c.name),
     lastInteractionAt: c.lastInteractionAt ? c.lastInteractionAt.toISOString() : null,
-    nextTouchAt: nextTouchAt(c.lastInteractionAt, c.cadenceDays).toISOString(),
+    nextTouchAt: nextTouchAt(c.lastInteractionAt, c.createdAt, c.cadenceDays).toISOString(),
     createdAt: c.createdAt.toISOString(),
     updatedAt: c.updatedAt.toISOString(),
   };

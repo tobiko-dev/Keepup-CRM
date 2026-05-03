@@ -9,8 +9,14 @@ router.use((req, res, next) => requireAuth(req, res, next as NextFunction));
 
 const DAY = 24 * 60 * 60 * 1000;
 
-function nextTouchAt(lastInteractionAt: Date | null, cadenceDays: number): Date {
-  const base = lastInteractionAt ?? new Date();
+function nextTouchAt(
+  lastInteractionAt: Date | null,
+  createdAt: Date,
+  cadenceDays: number,
+): Date {
+  // Stable base: if never contacted, count from when the contact was added,
+  // so it eventually becomes overdue. Mirrors lib/digest.ts logic.
+  const base = lastInteractionAt ?? createdAt;
   return new Date(base.getTime() + cadenceDays * DAY);
 }
 
@@ -19,7 +25,7 @@ function shapeContact(c: typeof contactsTable.$inferSelect) {
     ...c,
     avatarColor: avatarColorForName(c.name),
     lastInteractionAt: c.lastInteractionAt ? c.lastInteractionAt.toISOString() : null,
-    nextTouchAt: nextTouchAt(c.lastInteractionAt, c.cadenceDays).toISOString(),
+    nextTouchAt: nextTouchAt(c.lastInteractionAt, c.createdAt, c.cadenceDays).toISOString(),
     createdAt: c.createdAt.toISOString(),
     updatedAt: c.updatedAt.toISOString(),
   };
@@ -37,7 +43,7 @@ router.get("/dashboard/stats", async (req, res): Promise<void> => {
   for (const c of contacts) {
     const k = c.circle as keyof typeof byCircle;
     if (k in byCircle) byCircle[k]++;
-    const nta = nextTouchAt(c.lastInteractionAt, c.cadenceDays).getTime();
+    const nta = nextTouchAt(c.lastInteractionAt, c.createdAt, c.cadenceDays).getTime();
     if (nta <= now) followUpsDue++;
     if (nta + 30 * DAY <= now) goneCold++;
     if (c.birthday) {
@@ -91,7 +97,7 @@ router.get("/dashboard/follow-ups", async (req, res): Promise<void> => {
   const items = rows
     .map((c) => ({
       contact: shapeContact(c),
-      nta: nextTouchAt(c.lastInteractionAt, c.cadenceDays).getTime(),
+      nta: nextTouchAt(c.lastInteractionAt, c.createdAt, c.cadenceDays).getTime(),
     }))
     .filter((x) => x.nta <= now)
     .sort((a, b) => a.nta - b.nta)
@@ -137,7 +143,7 @@ router.get("/dashboard/gone-cold", async (req, res): Promise<void> => {
   const items = rows
     .map((c) => ({
       contact: shapeContact(c),
-      nta: nextTouchAt(c.lastInteractionAt, c.cadenceDays).getTime(),
+      nta: nextTouchAt(c.lastInteractionAt, c.createdAt, c.cadenceDays).getTime(),
     }))
     .filter((x) => x.nta + 30 * DAY <= now)
     .sort((a, b) => a.nta - b.nta)
