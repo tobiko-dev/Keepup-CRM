@@ -248,11 +248,12 @@ export function ContactDetail() {
 
   if (!contact) return <div>Contact not found</div>;
 
-  const daysSinceLastTouch = contact.lastInteractionAt 
-    ? differenceInDays(new Date(), new Date(contact.lastInteractionAt)) 
-    : Infinity;
-  
-  const isOverdue = daysSinceLastTouch > contact.cadenceDays;
+  const daysSinceLastTouch = contact.lastInteractionAt
+    ? differenceInDays(new Date(), new Date(contact.lastInteractionAt))
+    : null;
+
+  const isOverdue =
+    daysSinceLastTouch !== null && daysSinceLastTouch > contact.cadenceDays;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-12 animate-in fade-in duration-300">
@@ -274,13 +275,17 @@ export function ContactDetail() {
                 <h1 className="text-3xl font-serif font-bold text-foreground">{contact.name}</h1>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="outline" className="uppercase tracking-wider text-[10px] font-semibold">{contact.circle}</Badge>
-                  {isOverdue ? (
+                  {isOverdue && daysSinceLastTouch !== null ? (
                     <Badge variant="destructive" className="text-[10px]">Overdue by {daysSinceLastTouch - contact.cadenceDays}d</Badge>
                   ) : contact.lastInteractionAt ? (
                     <Badge variant="secondary" className="text-[10px] text-muted-foreground bg-muted border-none">
                       Last touch: {formatDistanceToNow(new Date(contact.lastInteractionAt), { addSuffix: true })}
                     </Badge>
-                  ) : null}
+                  ) : (
+                    <Badge variant="secondary" className="text-[10px] text-muted-foreground bg-muted border-none">
+                      No contact yet
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
