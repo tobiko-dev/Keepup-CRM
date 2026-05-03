@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Orbit Personal CRM API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: contacts
+  - name: interactions
+  - name: dashboard
+  - name: account
+  - name: billing
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +26,269 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [account]
+      summary: Current user account info
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List all contacts
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: circle
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [inner, close, casual, distant]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create a contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+        "402":
+          description: Free tier limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /contacts/{id}:
+    get:
+      operationId: getContact
+      tags: [contacts]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactDetail"
+    patch:
+      operationId: updateContact
+      tags: [contacts]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContactInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /contacts/{id}/interactions:
+    get:
+      operationId: listContactInteractions
+      tags: [interactions]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Interaction"
+    post:
+      operationId: logInteraction
+      tags: [interactions]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInteractionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Interaction"
+
+  /interactions/{id}:
+    delete:
+      operationId: deleteInteraction
+      tags: [interactions]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Network health summary
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/follow-ups:
+    get:
+      operationId: getFollowUpsDue
+      tags: [dashboard]
+      summary: Contacts whose next-touch date is today or earlier
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUpItem"
+
+  /dashboard/birthdays:
+    get:
+      operationId: getUpcomingBirthdays
+      tags: [dashboard]
+      summary: Birthdays in the next 30 days
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BirthdayItem"
+
+  /dashboard/gone-cold:
+    get:
+      operationId: getGoneCold
+      tags: [dashboard]
+      summary: Contacts you have not heard from in a long time relative to cadence
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUpItem"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Most recent interactions across all contacts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /billing/checkout:
+    post:
+      operationId: createCheckout
+      tags: [billing]
+      summary: Create a Stripe checkout session for the one-time lifetime upgrade
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSession"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +296,271 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        email:
+          type: ["string", "null"]
+        lifetime:
+          type: boolean
+        contactCount:
+          type: integer
+        contactLimit:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, clerkUserId, lifetime, contactCount, contactLimit, createdAt]
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        circle:
+          type: string
+          enum: [inner, close, casual, distant]
+        cadenceDays:
+          type: integer
+          description: Desired number of days between touchpoints
+        birthday:
+          type: ["string", "null"]
+          description: ISO date (YYYY-MM-DD)
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        avatarColor:
+          type: string
+          description: Deterministic hex color seeded from the contact name
+        lastInteractionAt:
+          type: ["string", "null"]
+          format: date-time
+        nextTouchAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - circle
+        - cadenceDays
+        - tags
+        - avatarColor
+        - createdAt
+        - updatedAt
+
+    ContactDetail:
+      allOf:
+        - $ref: "#/components/schemas/Contact"
+        - type: object
+          properties:
+            interactions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Interaction"
+          required: [interactions]
+
+    CreateContactInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        circle:
+          type: string
+          enum: [inner, close, casual, distant]
+        cadenceDays:
+          type: integer
+          minimum: 1
+        birthday:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+      required: [name, circle, cadenceDays]
+
+    UpdateContactInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        circle:
+          type: string
+          enum: [inner, close, casual, distant]
+        cadenceDays:
+          type: integer
+          minimum: 1
+        birthday:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+
+    Interaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        contactId:
+          type: integer
+        kind:
+          type: string
+          enum: [call, message, email, meeting, note, gift, other]
+        summary:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, contactId, kind, summary, occurredAt, createdAt]
+
+    CreateInteractionInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [call, message, email, meeting, note, gift, other]
+        summary:
+          type: string
+          minLength: 1
+        occurredAt:
+          type: ["string", "null"]
+          format: date-time
+      required: [kind, summary]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalContacts:
+          type: integer
+        contactsByCircle:
+          type: object
+          properties:
+            inner:
+              type: integer
+            close:
+              type: integer
+            casual:
+              type: integer
+            distant:
+              type: integer
+          required: [inner, close, casual, distant]
+        followUpsDueCount:
+          type: integer
+        goneColdCount:
+          type: integer
+        upcomingBirthdaysCount:
+          type: integer
+        interactionsLast30Days:
+          type: integer
+        interactionsPrev30Days:
+          type: integer
+        healthScore:
+          type: integer
+          description: 0-100 rollup of how well the user is keeping up with their network
+      required:
+        - totalContacts
+        - contactsByCircle
+        - followUpsDueCount
+        - goneColdCount
+        - upcomingBirthdaysCount
+        - interactionsLast30Days
+        - interactionsPrev30Days
+        - healthScore
+
+    FollowUpItem:
+      type: object
+      properties:
+        contact:
+          $ref: "#/components/schemas/Contact"
+        daysOverdue:
+          type: integer
+      required: [contact, daysOverdue]
+
+    BirthdayItem:
+      type: object
+      properties:
+        contact:
+          $ref: "#/components/schemas/Contact"
+        daysUntil:
+          type: integer
+        date:
+          type: string
+      required: [contact, daysUntil, date]
+
+    ActivityItem:
+      type: object
+      properties:
+        interaction:
+          $ref: "#/components/schemas/Interaction"
+        contact:
+          $ref: "#/components/schemas/Contact"
+      required: [interaction, contact]
+
+    CheckoutSession:
+      type: object
+      properties:
+        url:
+          type: string
+      required: [url]
