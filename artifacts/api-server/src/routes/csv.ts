@@ -34,7 +34,7 @@ function rowToContact(row: Row): {
   birthday: string | null;
   notes: string | null;
 } | null {
-  // Orbit native export
+  // Keepup native export
   let name = pick(row, "name", "Name");
   // LinkedIn export uses "First Name" + "Last Name"
   if (!name) {
@@ -209,7 +209,7 @@ router.get("/contacts/export", async (req, res): Promise<void> => {
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="orbit-contacts-${new Date().toISOString().slice(0, 10)}.csv"`,
+    `attachment; filename="keepup-contacts-${new Date().toISOString().slice(0, 10)}.csv"`,
   );
   res.status(200).send(csv);
 });

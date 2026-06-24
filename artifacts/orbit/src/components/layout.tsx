@@ -27,8 +27,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const NavLinks = () => (
     <div className="flex flex-col h-full gap-4">
       <div className="flex items-center px-4 py-2 mb-4">
-        <img src={`${basePath}/logo.svg`} alt="Orbit" className="h-8 w-8 mr-2" />
-        <span className="font-serif text-xl font-bold tracking-tight text-foreground">Orbit</span>
+        <img src={`${basePath}/logo.svg`} alt="Keepup" className="h-8 w-8 mr-2" />
+        <span className="font-serif text-xl font-bold tracking-tight text-foreground">Keepup</span>
       </div>
 
       <nav className="flex-1 space-y-1 px-2">
@@ -115,7 +115,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="ml-3 overflow-hidden">
             <p className="text-sm font-medium text-foreground truncate">
-              {user?.firstName ? `${user.firstName} ${user.lastName}` : "Orbit User"}
+              {user?.firstName ? `${user.firstName} ${user.lastName}` : "Keepup User"}
             </p>
             <p className="text-xs text-muted-foreground truncate">
               {user?.emailAddresses[0].emailAddress}

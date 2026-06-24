@@ -36,7 +36,7 @@ export function Upgrade() {
         <div className="space-y-4">
           <h1 className="text-4xl font-serif font-bold text-foreground tracking-tight">Own your network.</h1>
           <p className="text-lg text-muted-foreground">
-            No subscriptions. No renting your relationships. Pay once, and Orbit is yours forever.
+            No subscriptions. No renting your relationships. Pay once, and Keepup is yours forever.
           </p>
         </div>
 

@@ -1,0 +1,1 @@
+- [Authenticated screenshots blocked](authenticated-screenshots.md) — Clerk dev CAPTCHA blocks the test browser and runTest long flows exceed the 600s code_execution limit; capture only public pages automatically.

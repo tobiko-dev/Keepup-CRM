@@ -168,7 +168,7 @@ function ClerkProviderWithRoutes() {
         },
         signUp: {
           start: {
-            title: "Join Orbit",
+            title: "Join Keepup",
             subtitle: "One-time $39 payment, yours forever",
           },
         },

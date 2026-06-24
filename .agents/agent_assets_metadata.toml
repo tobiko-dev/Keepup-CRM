@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "CprwLE334RcuDwwjFT-BK"
+uri = "file://README.md"
+type = "text"
+title = "Keepup README"

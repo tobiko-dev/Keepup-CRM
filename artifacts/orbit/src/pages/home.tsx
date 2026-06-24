@@ -10,9 +10,9 @@ export function Home() {
       <header className="px-6 py-6 md:px-12 flex justify-between items-center max-w-7xl mx-auto">
         <div className="flex items-center gap-2 text-xl font-serif font-bold text-foreground">
           <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
-            O
+            K
           </div>
-          Orbit
+          Keepup
         </div>
         <div className="flex items-center gap-4">
           <a href={`${basePath}/sign-in`} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
@@ -41,7 +41,7 @@ export function Home() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href={`${basePath}/sign-up`}>
               <Button size="lg" className="h-14 px-8 text-lg rounded-full shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
-                Start your Orbit
+                Start keeping up
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </a>
@@ -60,7 +60,7 @@ export function Home() {
               </div>
               <h3 className="text-xl font-serif font-bold text-foreground">Intentional Cadence</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Set a rhythm for different circles of your life. Inner circle every 14 days, distant friends every 6 months. Orbit gently reminds you when it's time to reach out.
+                Set a rhythm for different circles of your life. Inner circle every 14 days, distant friends every 6 months. Keepup gently reminds you when it's time to reach out.
               </p>
             </div>
             <div className="space-y-4">
@@ -78,7 +78,7 @@ export function Home() {
               </div>
               <h3 className="text-xl font-serif font-bold text-foreground">Yours Forever</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Renting your relationships to subscription software is weird. Pay $39 once and own Orbit forever. Unlimited contacts, zero monthly fees.
+                Renting your relationships to subscription software is weird. Pay $39 once and own Keepup forever. Unlimited contacts, zero monthly fees.
               </p>
             </div>
           </div>
@@ -108,13 +108,13 @@ export function Home() {
         {/* Comparison */}
         <section className="py-24 px-6 max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-serif font-bold text-foreground mb-4">Why we built Orbit</h2>
+            <h2 className="text-3xl font-serif font-bold text-foreground mb-4">Why we built Keepup</h2>
             <p className="text-muted-foreground text-lg">Most tools are built for sales teams, not human beings.</p>
           </div>
           
           <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">
             <div className="grid grid-cols-2 p-8 border-b border-border bg-secondary/50">
-              <div className="font-serif font-bold text-lg">Orbit</div>
+              <div className="font-serif font-bold text-lg">Keepup</div>
               <div className="font-serif font-bold text-lg text-muted-foreground">The Others (Dex, Clay)</div>
             </div>
             <div className="divide-y border-border">
@@ -141,7 +141,7 @@ export function Home() {
 
       <footer className="bg-card border-t border-border py-12 text-center text-muted-foreground">
         <p className="font-serif italic mb-4">"Only connect."</p>
-        <p className="text-sm">© 2026 Orbit CRM. All rights reserved.</p>
+        <p className="text-sm">© 2026 Keepup. All rights reserved.</p>
       </footer>
     </div>
   );

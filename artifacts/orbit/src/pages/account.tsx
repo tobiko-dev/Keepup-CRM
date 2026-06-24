@@ -25,7 +25,7 @@ export function Account() {
     <div className="space-y-8 max-w-2xl mx-auto animate-in fade-in duration-300">
       <div>
         <h1 className="text-3xl font-serif font-bold text-foreground">Account</h1>
-        <p className="text-muted-foreground mt-1">Manage your Orbit plan and settings.</p>
+        <p className="text-muted-foreground mt-1">Manage your Keepup plan and settings.</p>
       </div>
 
       <Card>
@@ -40,7 +40,7 @@ export function Account() {
                 <Shield className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-medium text-foreground">{me?.lifetime ? "Orbit Lifetime" : "Orbit Free"}</p>
+                <p className="font-medium text-foreground">{me?.lifetime ? "Keepup Lifetime" : "Keepup Free"}</p>
                 <p className="text-sm text-muted-foreground">
                   {me?.lifetime ? "Unlimited contacts, yours forever." : `Limited to ${me?.contactLimit} contacts.`}
                 </p>
@@ -70,7 +70,7 @@ export function Account() {
         </CardContent>
         {!me?.lifetime && (
           <CardFooter className="bg-muted/50 border-t border-border flex justify-between items-center py-4">
-            <p className="text-sm text-muted-foreground">Hit your limit? Unlock Orbit forever.</p>
+            <p className="text-sm text-muted-foreground">Hit your limit? Unlock Keepup forever.</p>
             <Link href="/app/upgrade">
               <Button>
                 <ArrowUpCircle className="mr-2 h-4 w-4" />

@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Orbit — Personal CRM"
+title = "Keepup — Personal CRM"
 version = "1.0.0"
 id = "artifacts/orbit"
 router = "path"

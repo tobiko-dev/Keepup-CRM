@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Api
   version: 0.1.0
-  description: Orbit Personal CRM API
+  description: Keepup Personal CRM API
 servers:
   - url: /api
     description: Base API path
@@ -281,7 +281,7 @@ paths:
     post:
       operationId: importContacts
       tags: [contacts]
-      summary: Bulk-create contacts from a CSV (LinkedIn or Google Contacts format, or Orbit's own export)
+      summary: Bulk-create contacts from a CSV (LinkedIn or Google Contacts format, or Keepup's own export)
       requestBody:
         required: true
         content:
@@ -646,7 +646,7 @@ components:
       properties:
         csv:
           type: string
-          description: Raw CSV text (LinkedIn export, Google Contacts export, or Orbit export)
+          description: Raw CSV text (LinkedIn export, Google Contacts export, or Keepup export)
       required: [csv]
 
     ImportContactsResult:

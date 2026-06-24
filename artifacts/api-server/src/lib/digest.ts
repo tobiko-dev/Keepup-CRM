@@ -78,7 +78,7 @@ export async function computeDailyDigests(now: Date = new Date()): Promise<Diges
 }
 
 function renderDigest(entry: DigestEntry): string {
-  const lines: string[] = ["Your Orbit digest"];
+  const lines: string[] = ["Your Keepup digest"];
   if (entry.followUpsDue > 0) {
     lines.push(`- ${entry.followUpsDue} contact${entry.followUpsDue === 1 ? "" : "s"} due for a check-in today.`);
   }
@@ -98,7 +98,7 @@ async function sendDigest(entry: DigestEntry): Promise<void> {
   // If a Resend key is configured, send via Resend; otherwise log so the
   // digest pipeline is observable in logs and easy to wire up later.
   const resendKey = process.env.RESEND_API_KEY;
-  const fromAddress = process.env.DIGEST_FROM_EMAIL || "Orbit <digest@orbit.app>";
+  const fromAddress = process.env.DIGEST_FROM_EMAIL || "Keepup <digest@keepup.app>";
   if (resendKey && entry.email) {
     try {
       const r = await fetch("https://api.resend.com/emails", {
@@ -110,7 +110,7 @@ async function sendDigest(entry: DigestEntry): Promise<void> {
         body: JSON.stringify({
           from: fromAddress,
           to: [entry.email],
-          subject: "Your Orbit follow-up digest",
+          subject: "Your Keepup follow-up digest",
           text: body,
         }),
       });

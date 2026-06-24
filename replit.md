@@ -28,9 +28,9 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 
 ## Artifacts
 
-- **`artifacts/orbit`** — Orbit, a personal CRM web app (React + Vite + Tailwind v4 + Clerk auth). Sold as a one-time $39 lifetime purchase (free tier capped at 25 contacts). Uses warm earth-tone palette with Fraunces serif + Inter sans.
-- **`artifacts/api-server`** — Express 5 API backing Orbit. Routes: `/api/contacts`, `/api/contacts/:id/interactions`, `/api/dashboard/*`, `/api/me`, `/api/billing/checkout`, `/api/billing/webhook` (raw body Stripe webhook). Auth via Clerk; user records auto-provisioned on first authenticated request.
-- **`artifacts/mockup-sandbox`** — design canvas sandbox (scaffolding, unused for Orbit production).
+- **`artifacts/orbit`** — Keepup, a personal CRM web app (React + Vite + Tailwind v4 + Clerk auth). Sold as a one-time $39 lifetime purchase (free tier capped at 25 contacts). Uses warm earth-tone palette with Fraunces serif + Inter sans. (Directory/package name `orbit` is the original internal slug and is kept for routing stability; the product brand is Keepup.)
+- **`artifacts/api-server`** — Express 5 API backing Keepup. Routes: `/api/contacts`, `/api/contacts/:id/interactions`, `/api/dashboard/*`, `/api/me`, `/api/billing/checkout`, `/api/billing/webhook` (raw body Stripe webhook). Auth via Clerk; user records auto-provisioned on first authenticated request.
+- **`artifacts/mockup-sandbox`** — design canvas sandbox (scaffolding, unused for Keepup production).
 
 ## Domain schema (`lib/db/src/schema`)
 

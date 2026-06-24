@@ -86,7 +86,7 @@ router.post("/billing/checkout", async (req, res): Promise<void> => {
           price_data: {
             currency: "usd",
             product_data: {
-              name: "Orbit Lifetime",
+              name: "Keepup Lifetime",
               description: "Unlimited contacts, one-time purchase, yours forever.",
             },
             unit_amount: PRICE_USD_CENTS,

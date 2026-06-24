@@ -94,7 +94,7 @@ export function Contacts() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `orbit-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `keepup-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -181,7 +181,7 @@ export function Contacts() {
               <DialogHeader>
                 <DialogTitle>Import Contacts from CSV</DialogTitle>
                 <DialogDescription>
-                  Paste a CSV exported from LinkedIn, Google Contacts, or Orbit. The first row must be a header row. We'll match common column names automatically.
+                  Paste a CSV exported from LinkedIn, Google Contacts, or Keepup. The first row must be a header row. We'll match common column names automatically.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
@@ -215,7 +215,7 @@ export function Contacts() {
             <DialogHeader>
               <DialogTitle>Add New Contact</DialogTitle>
               <DialogDescription>
-                Add someone to your Orbit.
+                Add someone to your network.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
